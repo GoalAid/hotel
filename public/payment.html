@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 40px;
+            background-color: #E5ECF0;
+        }
+      
+       .bottom-text {
+            margin-top: 40px;
+            bottom: 14px;   
+            padding-right: 10px;                  
+            color: red;          
+            text-align: left;  
+            line-height: normal;        
+        }
+       
+      .h1 {margin-top: 80px;}
+
+      .p {
+            margin-top: 60px;
+            text-align: center;   
+       }  
+
+      .paypal-button {
+            background-color: #0070ba;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .paypal-button:hover {
+            background-color: #005a8c;
+        }
+
+       .flex-list {
+         display: flex;
+         flex-direction: column;
+         gap: 10px; 
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="h1">Payment</h1>
+ <p class="p">👇</p>
+
+<button class="paypal-button" id="paypal-button">Pay with PayPal</button>
+   
+ <div class="bottom-text">
+<ol class="flex-list">
+  <li>Please submit your username, hotel name and the payment screenshot via the message box;</li>
+  <li>Subscription is valid on the right day when payment is confirmed;</li>
+  <li>You need to log in to check your date after renewing your subscription.</li>
+</ol>
+</div>
+
+<script>
+document.getElementById("paypal-button").onclick = function() {               
+            window.location.href = "https://paypal.me/GoalAid";
+        };
+</script>
+</body>
+</html>
