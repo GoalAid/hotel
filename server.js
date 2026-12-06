@@ -26,7 +26,8 @@ const crypto = require("crypto");
 const multer = require("multer");
 const { rateLimit } = require("express-rate-limit");
 
-const uploadDir = path.join(__dirname, "private-uploads");
+const os = require("os");
+const uploadDir = path.join(os.tmpdir(), "private-uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const allowedFiles = {
