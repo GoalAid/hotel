@@ -538,7 +538,11 @@ app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
     );
 
     // Return the latest 100 in chronological order.
-    res.json({ messages: result.rows.reverse() });
+   // res.json({ messages: result.rows.reverse() });
+     res.json({
+    messages: result.rows,
+    debugVisitorHash: req.visitorHash
+  });
   } catch (error) {
     console.error("Could not load visitor messages:", error);
     res.status(500).json({ error: "Could not load messages." });
