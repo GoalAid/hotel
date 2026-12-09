@@ -217,7 +217,7 @@
       }
     }
 
-    .chat-conversation {
+.chat-conversation {
   max-height: 240px;
   overflow-y: auto;
   margin: 0 0 16px;
@@ -344,14 +344,19 @@
     const status = document.getElementById("chatStatus");
     const maxFileSize = 2 * 1024 * 1024;
 
+    const conversation = document.getElementById("chatConversation");
+    let replyPollTimer = null;
+    
     function setPanelOpen(isOpen) {
       panel.hidden = !isOpen;
       launcher.setAttribute("aria-expanded", String(isOpen));
 
       if (isOpen) {
         messageInput.focus();
+        startReplyPolling();
       } else {
         launcher.focus();
+        clearInterval(replyPollTimer);
       }
     }
 
