@@ -439,12 +439,16 @@ async function refreshConversation() {
       credentials: "same-origin",
     });
 
+    const responseText = await response.text();
+    console.log("Messages API status:", response.status);
+    console.log("Messages API response:", responseText);
+
     if (!response.ok) return;
 
-    const data = await response.json();
+    const data = JSON.parse(responseText);
     renderConversation(data.messages || []);
   } catch (error) {
-    console.error("Could not load message replies:", error);
+    console.error("Could not load or render replies:", error);
   }
 }
 
