@@ -217,7 +217,7 @@
       }
     }
 
-.chat-conversation {
+    .chat-conversation {
   max-height: 240px;
   overflow-y: auto;
   margin: 0 0 16px;
@@ -302,7 +302,7 @@
       <button class="chat-close" id="chatClose" type="button" aria-label="Close">×</button>
     </div>
 
-    <p class="chat-help">Write a message, attach a file, or do both.</p>
+    <p class="chat-help">Write a message, attach a file, or do both. No email address needed.</p>
 
 <div
     id="chatConversation"
@@ -320,7 +320,7 @@
         placeholder="Type your message"
       ></textarea>
 
-      <label for="attachment">Add a file（optional）</label>
+      <label for="attachment">And a file（optional）</label>
       <input
         id="attachment"
         name="attachment"
@@ -344,19 +344,14 @@
     const status = document.getElementById("chatStatus");
     const maxFileSize = 2 * 1024 * 1024;
 
-    const conversation = document.getElementById("chatConversation");
-    let replyPollTimer = null;
-    
     function setPanelOpen(isOpen) {
       panel.hidden = !isOpen;
       launcher.setAttribute("aria-expanded", String(isOpen));
 
       if (isOpen) {
         messageInput.focus();
-        startReplyPolling();
       } else {
-        clearInterval(replyPollTimer);
-        launcher.focus();     
+        launcher.focus();
       }
     }
 
@@ -419,15 +414,23 @@ function renderConversation(messages) {
   conversation.replaceChildren();
 
   for (const item of messages) {
-    if (!item.admin_reply?.trim()) continue;
+    const visitorEntry = document.createElement("div");
+    visitorEntry.className = "chat-entry";
 
-    const replyEntry = document.createElement("div");
-    replyEntry.className = "chat-entry reply";
+    const visitorLabel = document.createElement("strong");
+    visitorLabel.textContent = "You:";
+    visitorEntry.append(visitorLabel, document.createTextNode(item.message || "Attachment sent"));
+    conversation.append(visitorEntry);
 
-    const replyLabel = document.createElement("strong");
-    replyLabel.textContent = "Reply from us:";
-    replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
-     conversation.append(replyEntry);
+    if (item.admin_reply) {
+      const replyEntry = document.createElement("div");
+      replyEntry.className = "chat-entry reply";
+
+      const replyLabel = document.createElement("strong");
+      replyLabel.textContent = "Reply from us:";
+      replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+      conversation.append(replyEntry);
+    }
   }
 }
 
@@ -438,16 +441,12 @@ async function refreshConversation() {
       credentials: "same-origin",
     });
 
-    const responseText = await response.text();
-    console.log("Messages API status:", response.status);
-    console.log("Messages API response:", responseText);
-
     if (!response.ok) return;
 
-    const data = JSON.parse(responseText);
+    const data = await response.json();
     renderConversation(data.messages || []);
   } catch (error) {
-    console.error("Could not load or render replies:", error);
+    console.error("Could not load message replies:", error);
   }
 }
 
