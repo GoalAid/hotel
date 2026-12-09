@@ -414,23 +414,15 @@ function renderConversation(messages) {
   conversation.replaceChildren();
 
   for (const item of messages) {
-    const visitorEntry = document.createElement("div");
-    visitorEntry.className = "chat-entry";
+    if (!item.admin_reply?.trim()) continue;
 
-    const visitorLabel = document.createElement("strong");
-    visitorLabel.textContent = "You:";
-    visitorEntry.append(visitorLabel, document.createTextNode(item.message || "Attachment sent"));
-    conversation.append(visitorEntry);
+    const replyEntry = document.createElement("div");
+    replyEntry.className = "chat-entry reply";
 
-    if (item.admin_reply) {
-      const replyEntry = document.createElement("div");
-      replyEntry.className = "chat-entry reply";
-
-      const replyLabel = document.createElement("strong");
-      replyLabel.textContent = "Reply from us:";
-      replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
-      conversation.append(replyEntry);
-    }
+    const replyLabel = document.createElement("strong");
+    replyLabel.textContent = "Reply from us:";
+    replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+     conversation.append(replyEntry);
   }
 }
 
