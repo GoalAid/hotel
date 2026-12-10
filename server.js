@@ -526,8 +526,9 @@ async function rejectBlockedVisitor(req, res, next) {
 }
 
 app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
-  res.set("Cache-Control", "no-store");
-
+  //res.set("Cache-Control", "no-store");
+  console.log("Matched GET /api/messages/mine");
+  
   try {
     const result = await pool.query(
       `SELECT id, message, attachment_name, admin_reply, created_at
@@ -733,6 +734,7 @@ app.get("/admin/inbox", requireAdmin, (_req, res) => {
 
 // List the newest 100 messages. Never return the server's file paths.
 app.get("/api/admin/messages", requireAdmin, async (_req, res) => {
+ 
   try {
     const result = await pool.query(`
       SELECT
@@ -886,6 +888,7 @@ app.post("/api/admin/notice", requireAdmin, async (req, res) => {
 
 // Unknown API paths should return JSON, not the HTML page.
 app.use("/api", (req, res) => {
+  console.log("API fallback:", req.method, req.originalUrl, req.get("host"));
   res.status(404).json({ error: "API endpoint not found." });
 });
 
