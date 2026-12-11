@@ -356,8 +356,8 @@ let replyPollTimer = null;
         messageInput.focus();
         startReplyPolling();
       } else {
-        launcher.focus();
         clearInterval(replyPollTimer);
+        launcher.focus();
       }
     }
 
