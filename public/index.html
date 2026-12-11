@@ -217,11 +217,10 @@
       }
     }
 
-  .chat-conversation {
+.chat-conversation {
   max-height: 240px;
   overflow-y: auto;
   margin: 0 0 16px;
-  color: #438948;
 }
 
 .chat-entry {
@@ -345,9 +344,9 @@
     const status = document.getElementById("chatStatus");
     const maxFileSize = 2 * 1024 * 1024;
 
-const conversation = document.getElementById("chatConversation");
-let replyPollTimer = null;
-
+    const conversation = document.getElementById("chatConversation");
+    let replyPollTimer = null;
+    
     function setPanelOpen(isOpen) {
       panel.hidden = !isOpen;
       launcher.setAttribute("aria-expanded", String(isOpen));
@@ -356,8 +355,8 @@ let replyPollTimer = null;
         messageInput.focus();
         startReplyPolling();
       } else {
-        launcher.focus();
         clearInterval(replyPollTimer);
+        launcher.focus();     
       }
     }
 
@@ -429,7 +428,7 @@ function renderConversation(messages) {
     replyLabel.textContent = "Reply from us:";
     replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
      conversation.append(replyEntry);
-    }
+  }
 }
 
 async function refreshConversation() {
@@ -439,12 +438,16 @@ async function refreshConversation() {
       credentials: "same-origin",
     });
 
+    const responseText = await response.text();
+    console.log("Messages API status:", response.status);
+    console.log("Messages API response:", responseText);
+
     if (!response.ok) return;
 
-    const data = await response.json();
+    const data = JSON.parse(responseText);
     renderConversation(data.messages || []);
   } catch (error) {
-    console.error("Could not load message replies:", error);
+    console.error("Could not load or render replies:", error);
   }
 }
 
