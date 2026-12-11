@@ -403,8 +403,6 @@ app.post(
       ? path.basename(file.originalname).replace(/[\r\n]/g, "").slice(0, 255)
       : null;
     
-logVisitorIdentity("POST /api/messages", req);
-    
     try {
       const savedMessage = await pool.query(
         `INSERT INTO visitor_messages
@@ -507,14 +505,6 @@ function visitorIdentity(req, res, next) {
   next();
 }
 
-function logVisitorIdentity(label, req) {
-  console.log(label, {
-    host: req.get("host"),
-    cookiePresent: Boolean(req.headers.cookie?.includes("visitor_id=")),
-    hashPrefix: req.visitorHash?.slice(0, 8),
-  });
-}
-
 async function rejectBlockedVisitor(req, res, next) {
   try {
     const result = await pool.query(
@@ -537,10 +527,7 @@ async function rejectBlockedVisitor(req, res, next) {
 
 app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
   res.set("Cache-Control", "no-store");
- // console.log("Matched GET /api/messages/mine");
-  
-  logVisitorIdentity("GET /api/messages/mine", req);
-
+ 
   try {
     const result = await pool.query(
       `SELECT id, message, attachment_name, admin_reply, created_at
@@ -550,9 +537,7 @@ app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
        LIMIT 100`,
       [req.visitorHash]
     );
-    
-   console.log("GET /api/messages/mine rows:", result.rowCount);
-    
+      
     // Return the latest 100 in chronological order.
     res.json({ messages: result.rows.reverse() });
   } catch (error) {
@@ -902,7 +887,6 @@ app.post("/api/admin/notice", requireAdmin, async (req, res) => {
 
 // Unknown API paths should return JSON, not the HTML page.
 app.use("/api", (req, res) => {
-  //console.log("API fallback:", req.method, req.originalUrl, req.get("host"));
   res.status(404).json({ error: "API endpoint not found." });
 });
 
