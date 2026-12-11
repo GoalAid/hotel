@@ -258,6 +258,10 @@
 .site-notice strong {
   color: #b42318;
 }
+
+.chat-entry.reply .reply-content {
+  color: green;
+} 
   </style>
 </head>
 <body>
@@ -427,7 +431,13 @@ function renderConversation(messages) {
 
     const replyLabel = document.createElement("strong");
     replyLabel.textContent = "Reply from us:";
-    replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+
+    const replyContent = document.createElement("span");
+    replyContent.className = "reply-content";
+    replyContent.textContent = item.admin_reply;
+    
+   // replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
+     replyEntry.append(replyLabel, replyContent);
      conversation.append(replyEntry);
     }
 }
