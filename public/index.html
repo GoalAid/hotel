@@ -1,9 +1,11 @@
+index.html备(rooms.enzonic.dev)
+
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>客房管理</title>
+  <title>Hotel Management</title>
   <style>
     * {
       box-sizing: border-box;
@@ -54,6 +56,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+     margin-bottom: 20px;
     }
 
     .actions {
@@ -80,7 +83,7 @@
       color: #3659c9;
     }
 
-    .chat-launcher {
+     .chat-launcher {
       position: fixed;
       right: 24px;
       bottom: 24px;
@@ -142,7 +145,7 @@
       font-size: 0.95rem;
       line-height: 1.5;
     }
-     
+
     .chat-panel label {
       display: block;
       margin: 14px 0 6px;
@@ -216,10 +219,11 @@
       }
     }
 
-    .chat-conversation {
+  .chat-conversation {
   max-height: 240px;
   overflow-y: auto;
   margin: 0 0 16px;
+  color: #438948;
 }
 
 .chat-entry {
@@ -238,10 +242,10 @@
 .chat-entry strong {
   display: block;
   margin-bottom: 4px;
-  font-size: 0.85rem;
+  font-size: 1.125rem;
 }
 
-.site-notice {
+ .site-notice {
   position: fixed;
   top: 18px;
   left: 50%;
@@ -260,11 +264,11 @@
 </head>
 <body>
   <main>
-   <p id="siteNotice" class="site-notice" aria-live="polite"></p>
-    <h1>客房管理，轻松“掌”握</h1>
+    <p id="siteNotice" class="site-notice" aria-live="polite"></p>
+    <h1>Manage your hotel with confidence</h1>
     <p class="intro">
-      一部手机，让客房管理变得如此简单！
-      注册即享7天免费试用。
+      See how you can manage your hotel rooms in one place.
+      Register to start your 7-day free trial.
     </p>
 
     <div class="demo">
@@ -274,52 +278,52 @@
         preload="metadata"
         poster="/images/demo-poster.jpg"
       >
-        <source src="rm2.mp4" type="video/mp4" />
+        <source src="rm1.mp4" type="video/mp4" />
         Your browser does not support video playback.
       </video>
     </div>
 
     <div class="actions">
-      <a class="button" href="/register.html">开始试用</a>
+      <a class="button" href="/register.html">Start your 7-day free trial</a>
       <a class="button secondary" href="/login.html">Log in</a>
     </div>
   </main>
 
-  <button
+<button
     class="chat-launcher"
     id="chatLauncher"
     type="button"
     aria-expanded="false"
     aria-controls="chatPanel"
   >
-    留言
+    Leave a message
   </button>
 
   <section class="chat-panel" id="chatPanel" aria-labelledby="chatTitle" hidden>
     <div class="chat-header">
-      <h2 id="chatTitle">给我们留言</h2>
-      <button class="chat-close" id="chatClose" type="button" aria-label="关闭">×</button>
+      <h2 id="chatTitle">Your message</h2>
+      <button class="chat-close" id="chatClose" type="button" aria-label="Close">×</button>
     </div>
 
-    <p class="chat-help">可以填写留言、添加一个文件，或两者都提供。</p>
+    <p class="chat-help">Write a message, attach a file, or do both.</p>
 
 <div
-  id="chatConversation"
-  class="chat-conversation"
-  aria-live="polite"
-  aria-label="Message conversation"
-></div>
+    id="chatConversation"
+    class="chat-conversation"
+    aria-live="polite"
+    aria-label="Message conversation"
+  ></div>
 
     <form id="chatForm">
-      <label for="message">留言</label>
+      <label for="message">Message</label>
       <textarea
         id="message"
         name="message"
         maxlength="5000"
-        placeholder="请输入您的留言"
+        placeholder="Type your message"
       ></textarea>
 
-      <label for="attachment">添加文件（可选）</label>
+      <label for="attachment">Add a file（optional）</label>
       <input
         id="attachment"
         name="attachment"
@@ -327,7 +331,7 @@
         accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.txt"
       />
       
-      <button class="chat-submit" id="chatSubmit" type="submit">发送</button>
+      <button class="chat-submit" id="chatSubmit" type="submit">Send</button>
       <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
     </form>
   </section>
@@ -377,13 +381,13 @@ let replyPollTimer = null;
       status.classList.remove("error");
 
       if (!message && !file) {
-        status.textContent = "请填写留言或添加文件。";
+        status.textContent = "Please enter a message or attach a file.";
         status.classList.add("error");
         return;
       }
 
       if (file && file.size > maxFileSize) {
-        status.textContent = "文件不能超过 2 MB。";
+        status.textContent = "The file must be 2 MB or smaller.";
         status.classList.add("error");
         return;
       }
@@ -391,7 +395,7 @@ let replyPollTimer = null;
       const formData = new FormData(form);
 
       submitButton.disabled = true;
-      submitButton.textContent = "发送中…";
+      submitButton.textContent = "Sending...";
 
       try {
         const response = await fetch("/api/messages", {
@@ -404,18 +408,17 @@ let replyPollTimer = null;
         }
 
         form.reset();
-        status.textContent = "留言已发送，谢谢！";
-       await refreshConversation();
+        status.textContent = "Your message has been sent. Thank you!";
       } catch (error) {
-        status.textContent = "发送失败，请稍后重试。";
+        status.textContent = "Sending failed. Please try again.";
         status.classList.add("error");
       } finally {
         submitButton.disabled = false;
-        submitButton.textContent = "发送";
+        submitButton.textContent = "Send";
       }
     });
 
-  function renderConversation(messages) {
+function renderConversation(messages) {
   conversation.replaceChildren();
 
   for (const item of messages) {
@@ -425,11 +428,11 @@ let replyPollTimer = null;
     replyEntry.className = "chat-entry reply";
 
     const replyLabel = document.createElement("strong");
-    replyLabel.textContent = "回复:";
+    replyLabel.textContent = "Reply from us:";
     replyEntry.append(replyLabel, document.createTextNode(item.admin_reply));
      conversation.append(replyEntry);
     }
-  }
+}
 
 async function refreshConversation() {
   try {
@@ -453,7 +456,7 @@ function startReplyPolling() {
   replyPollTimer = setInterval(refreshConversation, 20000);
 }
 
-  function setNotice(message = "") {
+function setNotice(message = "") {
     const notice = document.getElementById("siteNotice");
     if (!notice) return;
 
@@ -463,7 +466,7 @@ function startReplyPolling() {
     if (!text) return;
 
     const label = document.createElement("strong");
-    label.textContent = "通知: ";
+    label.textContent = "Notice: ";
     notice.append(label, document.createTextNode(text));
   }
 
@@ -481,6 +484,6 @@ async function refreshNotice() {
   }
 
   refreshNotice();
-</script>
+  </script>
 </body>
 </html>
