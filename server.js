@@ -536,7 +536,7 @@ async function rejectBlockedVisitor(req, res, next) {
 }
 
 app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
-  //res.set("Cache-Control", "no-store");
+  res.set("Cache-Control", "no-store");
  // console.log("Matched GET /api/messages/mine");
   
   logVisitorIdentity("GET /api/messages/mine", req);
@@ -550,7 +550,9 @@ console.log("GET /api/messages/mine rows:", result.rowCount);
        LIMIT 100`,
       [req.visitorHash]
     );
-
+    
+   console.log("GET /api/messages/mine rows:", result.rowCount);
+    
     // Return the latest 100 in chronological order.
     res.json({ messages: result.rows.reverse() });
   } catch (error) {
