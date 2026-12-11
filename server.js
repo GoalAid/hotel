@@ -402,7 +402,7 @@ app.post(
     const originalName = file
       ? path.basename(file.originalname).replace(/[\r\n]/g, "").slice(0, 255)
       : null;
-    
+
     try {
       const savedMessage = await pool.query(
         `INSERT INTO visitor_messages
@@ -527,7 +527,7 @@ async function rejectBlockedVisitor(req, res, next) {
 
 app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
   res.set("Cache-Control", "no-store");
- 
+
   try {
     const result = await pool.query(
       `SELECT id, message, attachment_name, admin_reply, created_at
@@ -537,7 +537,7 @@ app.get("/api/messages/mine", visitorIdentity, async (req, res) => {
        LIMIT 100`,
       [req.visitorHash]
     );
-      
+
     // Return the latest 100 in chronological order.
     res.json({ messages: result.rows.reverse() });
   } catch (error) {
@@ -733,7 +733,6 @@ app.get("/admin/inbox", requireAdmin, (_req, res) => {
 
 // List the newest 100 messages. Never return the server's file paths.
 app.get("/api/admin/messages", requireAdmin, async (_req, res) => {
- 
   try {
     const result = await pool.query(`
       SELECT
