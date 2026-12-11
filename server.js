@@ -20,7 +20,6 @@ if (!JWT_SECRET) {
 }
 
 const { Pool } = require('pg');
-//const fs = require('fs');
 const fs = require("fs");
 const crypto = require("crypto");
 const multer = require("multer");
@@ -79,7 +78,7 @@ const messageLimiter = rateLimit({
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: {
-    //ca: fs.readFileSync('./ca.pem', 'utf8'),
+    ca: fs.readFileSync('./ca.pem', 'utf8'),
     rejectUnauthorized: true,
   },
 });
@@ -221,7 +220,7 @@ app.post("/api/register", async (req, res) => {
     password.length < 6
   ) {
     return res.status(400).json({
-      error: "Username must be at least 3 characters; password at least 6.",
+      error: "用户名不少于3个字符，密码至少6位",
     });
   }
 
@@ -254,11 +253,11 @@ app.post("/api/register", async (req, res) => {
     });
   } catch (error) {
     if (String(error).includes("UNIQUE")) {
-      return res.status(409).json({ error: "That username is already taken." });
+      return res.status(409).json({ error: "用户名已被注册" });
     }
 
     console.error("Registration error:", error);
-    return res.status(500).json({ error: "Could not create account." });
+    return res.status(500).json({ error: "无法创建账号" });
   }
 });
 
@@ -267,7 +266,7 @@ app.post("/api/login", async (req, res) => {
   const { username, password } = req.body || {};
 
   if (typeof username !== "string" || typeof password !== "string") {
-    return res.status(400).json({ error: "Username and password are required." });
+    return res.status(400).json({ error: "请输入用户名和密码" });
   }
 
   try {
@@ -278,7 +277,7 @@ app.post("/api/login", async (req, res) => {
    const user = result.rows[0];
 
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-    return res.status(401).json({ error: "Incorrect username or password." });
+    return res.status(401).json({ error: "❗️用户名或密码不正确" });
   }
 
   return res.json({
@@ -294,7 +293,7 @@ app.post("/api/login", async (req, res) => {
 app.get("/api/subscription/status", requireLogin, async (req, res) => {
   try {
     const user = await getUser(req.auth.userId);
-    if (!user) return res.status(401).json({ error: "User not found." });
+    if (!user) return res.status(401).json({ error: "⚠️该用户不存在" });
 
     const now = Date.now();
     const trialEnd = Date.parse(user.trial_ends_at);
@@ -325,7 +324,7 @@ app.get("/api/subscription/status", requireLogin, async (req, res) => {
     const user = await getUser(req.auth.userId);
 
     if (!user) {
-      return res.status(401).json({ error: "User not found." });
+      return res.status(401).json({ error: "⚠️该用户不存在" });
     }
 
     const now = Date.now();
@@ -339,7 +338,7 @@ app.get("/api/subscription/status", requireLogin, async (req, res) => {
 
     if (!paidActive && !trialActive) {
       return res.status(403).json({
-        error: "Your trial or subscription has expired.",
+        error: "⚠️您的试用/订阅已过期",
       });
     }
 
@@ -421,7 +420,7 @@ app.post(
 
       // This should not prevent a successfully saved message from returning.
       void notifyAdminOfNewMessage(savedMessage.rows[0].id);
-      
+
       return res.status(201).json({ ok: true });
     } catch (error) {
       if (file) fs.unlink(file.path, () => {});
@@ -622,7 +621,7 @@ app.get("/api/admin/messages/:id/preview", requireAdmin, async (req, res) => {
     return res.status(400).send("Invalid message ID.");
   }
 
-     let storedName;
+        let storedName;
 
   try {
     const result = await pool.query(
@@ -632,7 +631,7 @@ app.get("/api/admin/messages/:id/preview", requireAdmin, async (req, res) => {
       [req.params.id]
     );
 
-      storedName = result.rows[0]?.attachment_path;
+        storedName = result.rows[0]?.attachment_path;
     if (!storedName || path.basename(storedName) !== storedName) {
       return res.status(404).send("Attachment not found.");
     }
