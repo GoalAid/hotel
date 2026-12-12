@@ -50,7 +50,8 @@
       const form = new FormData(event.currentTarget);
 
       try {
-        const response = await fetch("/api/login", {
+        //const response = await fetch("/api/login", {
+        const data = await getJson("/api/login", { 
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -60,10 +61,10 @@
         });
         //const data = await response.json();
         //if (!response.ok) throw new Error(data.error || "Login failed");
-        token = data.token;
+        //token = data.token;
       //  result.textContent = "Logged in successfully.";
 
-  localStorage.setItem("token", token);
+  localStorage.setItem("token", data.token);
   window.location.href = "/dashboard";
       } catch (error) {
         result.textContent = error.message;
