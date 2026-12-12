@@ -899,8 +899,14 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: "Internal server error" });
 });
 
-const port = Number(process.env.PORT || 3000);
+//const port = Number(process.env.PORT || 3000);
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`Server listening on http://localhost:${port}`);
+//app.listen(port, "0.0.0.0", () => {
+//  console.log(`Server listening on http://localhost:${port}`);
+//});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server listening on port ${PORT}`);
 });
