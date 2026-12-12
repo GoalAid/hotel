@@ -64,9 +64,15 @@
         //token = data.token;
       //  result.textContent = "Logged in successfully.";
 
+       if (!response.ok) {
+  console.error("Login API response:", response.status, text);
+  throw new Error(data.error || `Login failed (HTTP ${response.status})`);
+}
+        
   localStorage.setItem("token", data.token);
   window.location.href = "/dashboard";
       } catch (error) {
+        console.error("Login handler error:", error);
         result.textContent = error.message;
       }
     });  
