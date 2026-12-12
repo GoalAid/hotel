@@ -211,10 +211,6 @@ function hasServiceAccess(user) {
 
 app.get("/dashboard", (req, res) => {
      return res.sendFile(path.join(publicDir, "dashboard.html"));
-
-  const account = getAccountStatus(user);
-
-  res.render("dashboard", { user, account });
 });
 
 // Register.
