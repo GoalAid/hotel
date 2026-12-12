@@ -267,6 +267,10 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get("/healthz", (_req, res) => {
+  res.json({ ok: true });
+});
+
 // Login.
 app.post("/api/login", async (req, res) => {
   const { username, password } = req.body || {};
