@@ -6,12 +6,19 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const app = express();
-
-const publicDir = path.join(__dirname, "public");
+app.use((req, res, next) => {
+  console.log("Incoming request:", req.method, req.originalUrl);
+  next();
+});
 
 app.use(express.json());
-app.use(express.static(publicDir));
 app.set("trust proxy", 1);
+app.get("/healthz", (_req, res) => {
+  res.json({ ok: true });
+});
+
+const publicDir = path.join(__dirname, "public");
+app.use(express.static(publicDir));
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -260,15 +267,6 @@ app.post("/api/register", async (req, res) => {
     console.error("Registration error:", error);
     return res.status(500).json({ error: "Could not create account." });
   }
-});
-
-app.use((req, res, next) => {
-  console.log("Incoming request:", req.method, req.originalUrl);
-  next();
-});
-
-app.get("/healthz", (_req, res) => {
-  res.json({ ok: true });
 });
 
 // Login.
