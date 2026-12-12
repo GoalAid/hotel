@@ -263,12 +263,8 @@ app.post("/api/register", async (req, res) => {
 });
 
 app.use((req, res, next) => {
-  console.log(`${req.method} ${req.originalUrl}`);
+  console.log("Incoming request:", req.method, req.originalUrl);
   next();
-});
-
-app.get("/healthz", (req, res) => {
-  res.json({ ok: true });
 });
 
 // Login.
