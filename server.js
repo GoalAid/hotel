@@ -890,8 +890,13 @@ app.use("/api", (req, res) => {
 });
 
 // Unknown page paths.
-app.use((req, res) => {
-  res.status(404).send("Page not found.");
+//app.use((req, res) => {
+//  res.status(404).send("Page not found.");
+//});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: "Internal server error" });
 });
 
 const port = Number(process.env.PORT || 3000);
