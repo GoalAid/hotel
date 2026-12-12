@@ -67,7 +67,8 @@
   localStorage.setItem("token", data.token);
   window.location.href = "/dashboard";
       } catch (error) {
-        console.error("Login handler error:", error);
+        console.error(error);
+        //console.error("Login handler error:", error);
         result.textContent = error.message;
       }
     });  
