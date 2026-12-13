@@ -6,16 +6,16 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const app = express();
-app.use((req, res, next) => {
-  console.log("Incoming request:", req.method, req.originalUrl);
-  next();
-});
+//app.use((req, res, next) => {
+//  console.log("Incoming request:", req.method, req.originalUrl);
+//  next();
+//});
 
 app.use(express.json());
 app.set("trust proxy", 1);
-app.get("/healthz", (_req, res) => {
-  res.json({ ok: true });
-});
+//app.get("/healthz", (_req, res) => {
+//  res.json({ ok: true });
+//});
 
 const publicDir = path.join(__dirname, "public");
 app.use(express.static(publicDir));
@@ -893,9 +893,9 @@ app.use("/api", (req, res) => {
 });
 
 // Unknown page paths.
-//app.use((req, res) => {
-//  res.status(404).send("Page not found.");
-//});
+app.use((req, res) => {
+  res.status(404).send("Page not found.");
+});
 
 app.use((err, req, res, next) => {
   console.error(err);
