@@ -74,11 +74,33 @@
 <body>
   <main>
     <h1>Frequently Asked Questions</h1>
-    <article>
-      <h2>How do I get started?</h2>
-      <p>Register to start your 7-day free trial and begin managing your hotel rooms in one place.</p>
-    </article>
+    <section id="faqList" aria-label="Questions and answers"></section>
     <a class="home-link" href="/">Back to home</a>
   </main>
+  <script>
+    const faqs = [
+      {
+        question: "How do I get started?",
+        answer: "Register to start your 7-day free trial and begin managing your hotel rooms in one place."
+      },
+      {
+        question: "Can I add more questions?",
+        answer: "Yes. Add another question-and-answer object to the faqs list."
+      }
+    ];
+
+    const faqList = document.getElementById("faqList");
+
+    for (const faq of faqs) {
+      const article = document.createElement("article");
+      const question = document.createElement("h2");
+      const answer = document.createElement("p");
+
+      question.textContent = faq.question;
+      answer.textContent = faq.answer;
+      article.append(question, answer);
+      faqList.append(article);
+    }
+  </script>
 </body>
 </html>
