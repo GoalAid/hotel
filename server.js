@@ -73,7 +73,7 @@ const upload = multer({
 
     callback(null, true);
   },
-});
+}); 
 
 const messageLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -82,6 +82,13 @@ const messageLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const registrationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many registration attempts. Try again later." },
+});
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -214,7 +221,7 @@ app.get("/dashboard", (req, res) => {
 });
 
 // Register.
-app.post("/api/register", async (req, res) => {
+app.post("/api/register", registrationLimiter, async (req, res) => {
   const { username, password, hotel_name, address, email = null, phone = null } = req.body || {};
 
   if (
