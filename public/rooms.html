@@ -400,7 +400,21 @@ gap: 16px;
   justify-content: flex-end;
   gap: 1rem;
 }
-  </style>
+	  
+#import-confirm-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+}
+
+#import-confirm-dialog form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+#import-confirm-dialog p {
+  grid-column: 1 / -1;
+}	  
+</style>
 <script>
   function showExpiredScreen() {
     document.documentElement.style.visibility = "visible";
