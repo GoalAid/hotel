@@ -518,6 +518,16 @@ gap: 16px;
   hidden
 >
 
+<dialog id="import-confirm-dialog">
+  <form method="dialog">
+    <p>Importing will replace the current room list. Continue?</p>
+    <button value="cancel">Cancel</button>
+    <button value="import">Import backup</button>
+  </form>
+</dialog>
+
+<p id="backup-status" role="status" aria-live="polite"></p>
+
   <div class="section-heading">
   <div style="padding-left: 8px;">
   <h2 id="add-room-heading">Add a room</h2>
@@ -1017,9 +1027,14 @@ document.getElementById("importBackupButton").addEventListener("click", () => {
   backupFileInput.click();
 });
 
+const importDialog = document.getElementById("import-confirm-dialog");
+const backupStatus = document.getElementById("backup-status");
+
 backupFileInput.addEventListener("change", async () => {
-  const file = backupFileInput.files[0];
+  const file = backupFileInput.files?.[0];
   if (!file) return;
+
+  backupStatus.textContent = "";
 
   try {
     const backup = JSON.parse(await file.text());
@@ -1031,29 +1046,38 @@ backupFileInput.addEventListener("change", async () => {
         room &&
         room.number != null &&
         typeof room.type === "string" &&
-        ["available", "occupied", "cleaning"].includes(room.status)
+        ["available", "occupied", "cleaning", "out-of-service"].includes(room.status)
       )
     ) {
       throw new Error("The file does not contain valid room data.");
     }
 
-    if (!confirm("Importing will replace the current room list. Continue?")) {
-      return;
-    }
+    importDialog.returnValue = "";
+    const confirmed = await new Promise(resolve => {
+      importDialog.addEventListener(
+        "close",
+        () => resolve(importDialog.returnValue === "import"),
+        { once: true }
+      );
+      importDialog.showModal();
+    });
+
+    if (!confirmed) return;
 
     rooms = importedRooms;
     selectedRoomNumber = null;
     saveRooms();
     render();
-    alert("Room data imported successfully.");
+    backupStatus.textContent = "Room data imported successfully.";
   } catch (error) {
-    alert(`Could not import this backup: ${error.message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    backupStatus.textContent = `Could not import this backup: ${message}`;
   } finally {
     backupFileInput.value = "";
   }
 });
 
-   document.addEventListener("DOMContentLoaded", () => {
+ document.addEventListener("DOMContentLoaded", () => {
    const heading = document.getElementById("hotel-name");
    const hotelName = localStorage.getItem("hotelName");
 
