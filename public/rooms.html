@@ -400,21 +400,6 @@ gap: 16px;
   justify-content: flex-end;
   gap: 1rem;
 }
-	  
-#import-confirm-dialog {
-  width: min(32rem, calc(100vw - 2rem));
-  max-width: calc(100vw - 2rem);
-}
-
-#import-confirm-dialog p {
-  margin: 0 0 1rem;
-}
-
-.import-confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
 </style>
 <script>
   function showExpiredScreen() {
@@ -532,14 +517,6 @@ gap: 16px;
   accept=".json,application/json"
   hidden
 >
-
-<dialog id="import-confirm-dialog">
-  <p>Importing will replace the current room list. Continue?</p>
-  <div class="import-confirm-actions">
-    <button id="cancel-import-button" type="button">Cancel</button>
-    <button id="confirm-import-button" type="button">Import backup</button>
-  </div>
-</dialog>
 
 <p id="backup-status" role="status" aria-live="polite"></p>
 
@@ -1036,55 +1013,20 @@ document.getElementById("exportBackupButton").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-   // const backupFileInput = document.getElementById("backupFileInput");
-
-//document.getElementById("importBackupButton").addEventListener("click", () => {
-//  backupFileInput.click();
-//});
-
-const backupFileInput = document.getElementById("backupFileInput");
-const importDialog = document.getElementById("import-confirm-dialog");
-const backupStatus = document.getElementById("backup-status");
-const confirmImportButton = document.getElementById("confirm-import-button");
-const cancelImportButton = document.getElementById("cancel-import-button");
-let pendingImportRooms = null;
+    const backupFileInput = document.getElementById("backupFileInput");
 
 document.getElementById("importBackupButton").addEventListener("click", () => {
   backupFileInput.click();
-});
-
-cancelImportButton.addEventListener("click", () => {
-  pendingImportRooms = null;
-  importDialog.close();
-});
-
-importDialog.addEventListener("cancel", () => {
-  pendingImportRooms = null;
-});
-
-confirmImportButton.addEventListener("click", () => {
-  if (!pendingImportRooms) return;
-
-  try {
-    rooms = pendingImportRooms;
-    selectedRoomNumber = null;
-    saveRooms();
-    render();
-    backupStatus.textContent = "Room data imported successfully.";
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    backupStatus.textContent = `Could not import this backup: ${message}`;
-  } finally {
-    pendingImportRooms = null;
-    importDialog.close();
-  }
 });
 
 backupFileInput.addEventListener("change", async () => {
   const file = backupFileInput.files?.[0];
   if (!file) return;
 
-  backupStatus.textContent = "";
+  if (!window.confirm("Importing will replace the current room list. Continue?")) {
+    backupFileInput.value = "";
+    return;
+  }
 
   try {
     const backup = JSON.parse(await file.text());
@@ -1102,8 +1044,11 @@ backupFileInput.addEventListener("change", async () => {
       throw new Error("The file does not contain valid room data.");
     }
 
-    pendingImportRooms = importedRooms;
-    importDialog.showModal();
+    rooms = importedRooms;
+    selectedRoomNumber = null;
+    saveRooms();
+    render();
+    backupStatus.textContent = "Room data imported successfully.";
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     backupStatus.textContent = `Could not import this backup: ${message}`;
