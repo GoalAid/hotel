@@ -415,6 +415,37 @@ gap: 16px;
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+#import-success-toast {
+  position: fixed;
+  z-index: 10;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  color: white;
+  background: #17324d;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+#import-success-toast.is-visible {
+  animation: import-toast 3s ease-in-out forwards;
+}
+
+@keyframes import-toast {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  10%, 80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 </style>
 <script>
   function showExpiredScreen() {
@@ -542,6 +573,7 @@ gap: 16px;
 </dialog>
 
 <p id="backup-status" role="status" aria-live="polite"></p>
+<p id="import-success-toast" role="status" aria-live="polite" hidden></p>
 
   <div class="section-heading">
   <div style="padding-left: 8px;">
@@ -1048,6 +1080,8 @@ const backupStatus = document.getElementById("backup-status");
 const confirmImportButton = document.getElementById("confirm-import-button");
 const cancelImportButton = document.getElementById("cancel-import-button");
 //let pendingImportRooms = null;
+const importSuccessToast = document.getElementById("import-success-toast");
+let importSuccessTimer;
 
 document.getElementById("importBackupButton").addEventListener("click", () => {
   backupFileInput.click();
@@ -1072,7 +1106,18 @@ document.getElementById("confirm-import-button").addEventListener("click", () =>
     selectedRoomNumber = null;
     saveRooms();
     render();
-    backupStatus.textContent = "Room data imported successfully.";
+   //backupStatus.textContent = "Room data imported successfully.";
+    importSuccessToast.textContent = "Room data imported successfully.";
+    importSuccessToast.hidden = false;
+    importSuccessToast.classList.remove("is-visible");
+    void importSuccessToast.offsetWidth;
+    importSuccessToast.classList.add("is-visible");
+
+    clearTimeout(importSuccessTimer);
+    importSuccessTimer = setTimeout(() => {
+    importSuccessToast.hidden = true;
+    importSuccessToast.classList.remove("is-visible");
+    }, 3000);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     backupStatus.textContent = `Could not import this backup: ${message}`;
