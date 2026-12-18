@@ -1054,10 +1054,12 @@ backupFileInput.addEventListener("change", async () => {
     selectedRoomNumber = null;
     saveRooms();
     render();
-    backupStatus.textContent = "Room data imported successfully.";
+    alert("Room data imported successfully.");
+    //backupStatus.textContent = "Room data imported successfully.";
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    backupStatus.textContent = `Could not import this backup: ${message}`;
+   alert(`Could not import this backup: ${error.message}`);
+    //const message = error instanceof Error ? error.message : String(error);
+   // backupStatus.textContent = `Could not import this backup: ${message}`;
   } finally {
     backupFileInput.value = "";
   }
