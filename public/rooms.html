@@ -518,6 +518,8 @@ gap: 16px;
   hidden
 >
 
+<p id="backup-status" role="status" aria-live="polite"></p>
+
   <div class="section-heading">
   <div style="padding-left: 8px;">
   <h2 id="add-room-heading">Add a room</h2>
@@ -1018,9 +1020,9 @@ document.getElementById("exportBackupButton").addEventListener("click", () => {
 //});
 
 document.getElementById("importBackupButton").addEventListener("click", () => {
-  if (!window.confirm("Importing will replace the current room list. Continue?")) {
-    return;
-  }
+  //if (!window.confirm("Importing will replace the current room list. Continue?")) {
+   // return;
+ // }
 
   backupFileInput.click();
 });
@@ -1029,10 +1031,12 @@ backupFileInput.addEventListener("change", async () => {
   const file = backupFileInput.files?.[0];
   if (!file) return;
 
- // if (!window.confirm("Importing will replace the current room list. Continue?")) {
- //   backupFileInput.value = "";
- //   return;
- // }
+  if (!window.confirm("Importing will replace the current room list. Continue?")) {
+    backupFileInput.value = "";
+    return;
+  }
+
+   backupStatus.textContent = "";
 
   try {
     const backup = JSON.parse(await file.text());
@@ -1054,12 +1058,12 @@ backupFileInput.addEventListener("change", async () => {
     selectedRoomNumber = null;
     saveRooms();
     render();
-    alert("Room data imported successfully.");
-    //backupStatus.textContent = "Room data imported successfully.";
+    //alert("Room data imported successfully.");
+    backupStatus.textContent = "Room data imported successfully.";
   } catch (error) {
-   alert(`Could not import this backup: ${error.message}`);
-    //const message = error instanceof Error ? error.message : String(error);
-   // backupStatus.textContent = `Could not import this backup: ${message}`;
+   //alert(`Could not import this backup: ${error.message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    backupStatus.textContent = `Could not import this backup: ${message}`;
   } finally {
     backupFileInput.value = "";
   }
