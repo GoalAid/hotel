@@ -518,8 +518,6 @@ gap: 16px;
   hidden
 >
 
-<p id="backup-status" role="status" aria-live="polite"></p>
-
   <div class="section-heading">
   <div style="padding-left: 8px;">
   <h2 id="add-room-heading">Add a room</h2>
@@ -1015,7 +1013,15 @@ document.getElementById("exportBackupButton").addEventListener("click", () => {
 
     const backupFileInput = document.getElementById("backupFileInput");
 
+//document.getElementById("importBackupButton").addEventListener("click", () => {
+ // backupFileInput.click();
+//});
+
 document.getElementById("importBackupButton").addEventListener("click", () => {
+  if (!window.confirm("Importing will replace the current room list. Continue?")) {
+    return;
+  }
+
   backupFileInput.click();
 });
 
@@ -1023,10 +1029,10 @@ backupFileInput.addEventListener("change", async () => {
   const file = backupFileInput.files?.[0];
   if (!file) return;
 
-  if (!window.confirm("Importing will replace the current room list. Continue?")) {
-    backupFileInput.value = "";
-    return;
-  }
+ // if (!window.confirm("Importing will replace the current room list. Continue?")) {
+ //   backupFileInput.value = "";
+ //   return;
+ // }
 
   try {
     const backup = JSON.parse(await file.text());
