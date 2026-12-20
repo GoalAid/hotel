@@ -1,4 +1,4 @@
-const CACHE = "hotel-app-v1";
+const CACHE = "hotel-app-v2";
 const APP_FILES = [ 
   "/rooms.html",
   "/icon-192.png",
