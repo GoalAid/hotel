@@ -1019,6 +1019,7 @@ deleteRoomButton.addEventListener("click", () => {
     selectedRoomNumber = null;
   }
 
+  closeActionsMenu(); // Close only after deletion is confirmed. 
   saveRooms();
   render();
 }
