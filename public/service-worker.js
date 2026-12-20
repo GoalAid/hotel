@@ -27,14 +27,23 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-
-  // Don't serve cached account/API responses as though they were current.
   if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
 
-  event.respondWith(
-  fetch(event.request).catch(async () => {
-    const cached = await caches.match(event.request);
-    return cached || Response.error();
-    })
-  );
+  event.respondWith((async () => {
+    try {
+      return await fetch(event.request);
+    } catch {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(event.request);
+
+      if (cached) return cached;
+
+      if (event.request.mode === "navigate") {
+        const appPage = await cache.match("/rooms.html");
+        if (appPage) return appPage;
+      }
+
+      return Response.error();
+    }
+  })());
 });
