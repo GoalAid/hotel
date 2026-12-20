@@ -1,4 +1,4 @@
-const CACHE = "hotel-app-v2";
+const CACHE = "hotel-app-v3";
 const APP_FILES = [ 
   "/rooms.html",
   "/icon-192.png",
@@ -24,23 +24,29 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
 
-  const url = new URL(event.request.url);
-  if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   event.respondWith((async () => {
-    try {
-      return await fetch(event.request);
-    } catch {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(event.request);
+    const cache = await caches.open(CACHE);
 
+    try {
+      const response = await fetch(request);
+
+      if (response.ok && response.type === "basic") {
+        await cache.put(request, response.clone());
+      }
+
+      return response;
+    } catch {
+      const cached = await cache.match(request);
       if (cached) return cached;
 
-      if (event.request.mode === "navigate") {
-        const appPage = await cache.match("/rooms.html");
-        if (appPage) return appPage;
+      if (request.mode === "navigate") {
+        return (await cache.match("/rooms.html")) || Response.error();
       }
 
       return Response.error();
